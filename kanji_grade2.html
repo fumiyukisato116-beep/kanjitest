@@ -1,0 +1,631 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="かんじれんしゅう">
+<link rel="apple-touch-icon" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxODAgMTgwIj48cmVjdCB3aWR0aD0iMTgwIiBoZWlnaHQ9IjE4MCIgcng9IjQwIiBmaWxsPSIjZTA2YTlhIi8+PHRleHQgeD0iOTAiIHk9IjEyNSIgZm9udC1zaXplPSIxMDAiIHRleHQtYW5jaG9yPSJtaWRkbGUiIGZpbGw9IndoaXRlIiBmb250LWZhbWlseT0ic2Fucy1zZXJpZiI+4pyP77iPPC90ZXh0Pjwvc3ZnPg==">
+<meta name="mobile-web-app-capable" content="yes">
+<title>2年生かんじれんしゅう</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0;}
+html,body{height:100dvh;overflow:hidden;overscroll-behavior:none;-webkit-overflow-scrolling:touch;font-family:'Hiragino Kaku Gothic ProN','Noto Sans JP',sans-serif;}
+body{background:linear-gradient(160deg,#fff5fb 0%,#f0f8ff 100%);display:flex;flex-direction:column;align-items:center;}
+.screen{display:none;flex-direction:column;align-items:center;width:100%;max-width:760px;height:100dvh;padding:10px 16px;overflow-y:auto;gap:8px;}
+.screen.active{display:flex;}
+
+/* ===== TOP ===== */
+#screen-top{justify-content:center;gap:18px;}
+.app-title{font-size:36px;font-weight:900;color:#e06a9a;letter-spacing:3px;text-align:center;line-height:1.2;}
+.app-sub{font-size:14px;color:#bbb;text-align:center;}
+.big-btn{display:block;width:230px;padding:16px 0;border-radius:40px;border:none;font-size:20px;font-weight:900;cursor:pointer;box-shadow:0 5px 0 rgba(0,0,0,.13);text-align:center;transition:transform .1s,box-shadow .1s;}
+.big-btn:active{transform:translateY(3px);box-shadow:0 2px 0 rgba(0,0,0,.13);}
+.btn-pink{background:#e06a9a;color:#fff;}
+.btn-yellow{background:#ffe066;color:#7a5c00;}
+.btn-gray{background:#eee;color:#888;font-size:16px;}
+.top-info{font-size:13px;color:#aaa;text-align:center;}
+
+/* ===== STREAK ===== */
+.streak-area{width:100%;display:flex;flex-direction:column;gap:6px;padding:4px 2px;}
+.streak-row{display:flex;align-items:center;gap:8px;}
+.streak-label{font-size:11px;color:#c090b0;font-weight:700;flex-shrink:0;}
+.streak-dots{display:flex;gap:5px;align-items:center;}
+.sdot{width:20px;height:20px;border-radius:50%;background:#f0dde8;border:2px solid #e0c0d0;transition:all .2s;}
+.sdot.active{background:#f5a623;border-color:#d08010;box-shadow:0 0 7px rgba(245,166,35,.6);}
+.stamps-panel{width:100%;background:#fff;border-radius:14px;border:2px solid #f5a0c0;padding:10px 12px;display:flex;align-items:center;gap:8px;min-height:68px;}
+.stamps-panel-label{font-size:10px;color:#d0a0c0;font-weight:700;flex-shrink:0;}
+.stamps-list{display:flex;flex-wrap:wrap;gap:5px;align-items:center;}
+.stamp-chip{width:48px;height:48px;border-radius:50%;background:#fff5fb;border:2.5px solid #e06a9a;display:flex;align-items:center;justify-content:center;font-size:28px;line-height:1;box-shadow:0 3px 6px rgba(224,106,154,.3);animation:stampPop .4s cubic-bezier(.17,.67,.36,1.5);}
+@keyframes stampPop{0%{transform:scale(0);opacity:0}100%{transform:scale(1);opacity:1}}
+@keyframes stampBounce{0%{transform:scale(0) rotate(-20deg);opacity:0}50%{transform:scale(1.4) rotate(10deg);opacity:1}70%{transform:scale(0.9) rotate(-5deg)}100%{transform:scale(1) rotate(0deg);opacity:1}}
+.stamp-empty{width:48px;height:48px;border-radius:50%;background:#f9f0f5;border:2px dashed #e8c8d8;}
+
+/* ===== QUIZ ===== */
+#screen-quiz{justify-content:flex-start;padding-top:8px;}
+.quiz-bar{width:100%;display:flex;align-items:center;justify-content:space-between;margin-bottom:4px;}
+.q-cnt{font-size:12px;color:#bbb;font-weight:700;}
+.score-badge{background:#ffe066;border-radius:20px;padding:3px 14px;font-size:14px;font-weight:900;color:#7a5c00;border:2px solid #f5c800;}
+.prog-track{width:100%;height:8px;background:#f0dde8;border-radius:8px;overflow:hidden;margin-bottom:6px;}
+.prog-fill{height:100%;background:linear-gradient(90deg,#e06a9a,#f5a0c0);border-radius:8px;transition:width .5s;}
+.q-card{background:#fff;border-radius:18px;border:3px solid #f5a0c0;padding:10px 18px;text-align:center;width:100%;box-shadow:0 4px 0 #f5a0c0;margin-bottom:6px;}
+.q-read{font-size:26px;font-weight:900;color:#e06a9a;letter-spacing:2px;}
+.q-mean{font-size:12px;color:#bbb;margin-top:1px;}
+.main-area{display:flex;gap:10px;width:100%;justify-content:center;align-items:flex-start;flex-wrap:nowrap;}
+.draw-wrap{position:relative;flex-shrink:0;}
+#cv-draw{border:3px solid #e06a9a;border-radius:14px;background:#fff;cursor:crosshair;touch-action:none;display:block;max-width:100%;}
+#cv-grid{position:absolute;top:0;left:0;pointer-events:none;border-radius:14px;}
+.hint-panel{background:#fff;border-radius:16px;border:2.5px solid #f5a0c0;box-shadow:0 3px 0 #f5a0c0;padding:12px 10px;display:flex;flex-direction:column;gap:8px;align-items:center;min-width:150px;flex:1;max-width:220px;}
+.hint-panel-ttl{font-size:11px;color:#c090b0;font-weight:700;letter-spacing:1px;}
+.hint-svg-box{position:relative;width:clamp(130px,22vw,190px);height:clamp(130px,22vw,190px);border:2px solid #f0dde8;border-radius:10px;background:#fffafc;overflow:hidden;}
+#hint-svg{width:100%;height:100%;}
+.hint-loading{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:11px;color:#ddd;background:#fffafc;}
+.stroke-info{font-size:10px;color:#d0a0c0;font-weight:700;}
+.hint-dots{display:flex;flex-wrap:wrap;gap:4px;justify-content:center;}
+.hdot{width:28px;height:28px;border-radius:50%;border:2px solid #e0c0d0;background:#fdf0f6;font-size:11px;font-weight:900;color:#c090b0;cursor:pointer;display:flex;align-items:center;justify-content:center;transition:all .15s;flex-shrink:0;}
+.hdot.done{background:#e06a9a;border-color:#c04070;color:#fff;}
+.btn-row{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;width:100%;}
+.btn{padding:13px 22px;border-radius:40px;border:none;font-size:15px;font-weight:700;cursor:pointer;transition:transform .1s,box-shadow .1s;box-shadow:0 4px 0 rgba(0,0,0,.11);}
+.btn:active{transform:translateY(2px);box-shadow:0 2px 0 rgba(0,0,0,.11);}
+.btn:disabled{opacity:.5;cursor:default;transform:none;box-shadow:0 4px 0 rgba(0,0,0,.06);}
+.btn-clear{background:#f0f0f0;color:#666;}
+.btn-ok{background:#e06a9a;color:#fff;}
+.btn-skip{background:#c0e0ff;color:#2060a0;}
+
+/* 自己申告エリア（AI無し時） */
+.judge-area{display:none;flex-direction:column;align-items:center;gap:10px;width:100%;padding:6px 0;}
+.judge-area.show{display:flex;}
+.judge-kanji{font-size:80px;font-weight:900;color:#333;line-height:1;text-align:center;}
+.judge-label{font-size:13px;color:#aaa;}
+.judge-btns{display:flex;gap:14px;}
+.jbtn{padding:14px 26px;border-radius:40px;border:none;font-size:16px;font-weight:900;cursor:pointer;box-shadow:0 4px 0 rgba(0,0,0,.13);transition:transform .1s,box-shadow .1s;}
+.jbtn:active{transform:translateY(2px);box-shadow:0 2px 0 rgba(0,0,0,.13);}
+.jbtn-ok{background:#66d974;color:#fff;}
+.jbtn-ng{background:#f0f0f0;color:#888;}
+
+/* ===== RESULT ===== */
+.overlay{position:fixed;inset:0;background:rgba(0,0,0,.5);display:none;align-items:center;justify-content:center;z-index:200;}
+.overlay.show{display:flex;}
+.res-box{background:#fff;border-radius:28px;padding:28px 34px;text-align:center;max-width:320px;width:92%;animation:popIn .4s cubic-bezier(.17,.67,.36,1.3);}
+.res-box.stamp-got{border:4px solid #f5a623;box-shadow:0 0 30px rgba(245,166,35,.4);}
+@keyframes popIn{0%{transform:scale(.4);opacity:0}100%{transform:scale(1);opacity:1}}
+.res-ico{font-size:66px;line-height:1;margin-bottom:4px;}
+.res-ttl{font-size:26px;font-weight:900;margin-bottom:4px;}
+.res-correct .res-ttl{color:#e06a9a;}
+.res-wrong .res-ttl{color:#888;}
+.res-k{font-size:54px;font-weight:900;color:#333;margin:4px 0;}
+.res-stamp{font-size:80px;margin:6px 0;display:block;}
+.res-stamp-nm{font-size:12px;color:#aaa;}
+.res-pt{font-size:13px;color:#aaa;margin:2px 0 14px;}
+.btn-nxt{padding:13px 32px;border-radius:40px;border:none;font-size:17px;font-weight:900;cursor:pointer;background:#e06a9a;color:#fff;box-shadow:0 4px 0 rgba(224,106,154,.4);}
+
+/* ===== ALBUM ===== */
+#screen-album{justify-content:flex-start;padding-top:12px;}
+.alb-hdr{width:100%;display:flex;align-items:center;gap:10px;margin-bottom:8px;}
+.back-btn{padding:7px 14px;border-radius:18px;border:none;background:#f0f0f0;color:#666;font-size:13px;font-weight:700;cursor:pointer;}
+.alb-ttl{font-size:18px;font-weight:900;color:#e06a9a;}
+.alb-cnt{font-size:12px;color:#bbb;margin-left:auto;}
+.alb-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(68px,1fr));gap:8px;width:100%;}
+.alb-cell{background:#fff;border-radius:12px;border:2px solid #f0dde8;padding:8px 4px 5px;text-align:center;}
+.alb-cell.got{border-color:#e06a9a;background:#fff5fb;}
+.alb-cell .stamp{font-size:30px;line-height:1;margin-bottom:2px;filter:grayscale(1);opacity:.22;}
+.alb-cell.got .stamp{filter:none;opacity:1;}
+.alb-cell .snm{font-size:8px;color:#ccc;font-weight:700;}
+.alb-cell.got .snm{color:#e06a9a;}
+
+/* ===== COMPLETE ===== */
+#screen-complete{justify-content:center;gap:14px;}
+.comp-ico{font-size:80px;text-align:center;}
+.comp-ttl{font-size:28px;font-weight:900;color:#e06a9a;text-align:center;}
+.comp-sc{font-size:22px;font-weight:900;color:#7a5c00;background:#ffe066;border-radius:20px;padding:10px 28px;border:2px solid #f5c800;}
+
+/* ===== CONFETTI ===== */
+#confetti{pointer-events:none;position:fixed;inset:0;overflow:hidden;z-index:300;}
+.cp{position:absolute;border-radius:2px;animation:fall linear forwards;opacity:0;}
+@keyframes fall{0%{transform:translateY(-20px) rotate(0deg);opacity:1}100%{transform:translateY(110vh) rotate(720deg);opacity:0}}
+@keyframes drawStroke{to{stroke-dashoffset:0;}}
+</style>
+</head>
+<body>
+
+<!-- ===== TOP ===== -->
+<div class="screen active" id="screen-top">
+  <div class="app-title">✏️ かんじ<br>れんしゅう</div>
+  <div class="app-sub">2ねんせい ・ 154もじ</div>
+  <div class="top-info">⭐ ごうけい <span id="top-score">0</span> てん</div>
+  <div class="top-info" id="top-prog-txt"></div>
+  <button class="big-btn btn-pink" onclick="startQuiz()">はじめる！</button>
+  <button class="big-btn btn-yellow" onclick="showAlbum()">🐾 どうぶつアルバム</button>
+  <button class="big-btn btn-gray" onclick="confirmReset()">🗑️ リセット</button>
+</div>
+
+<!-- ===== QUIZ ===== -->
+<div class="screen" id="screen-quiz">
+  <div class="quiz-bar">
+    <button class="back-btn" onclick="showTop()">← もどる</button>
+    <div class="q-cnt" id="q-cnt"></div>
+    <div class="score-badge">⭐ <span id="q-score">0</span></div>
+  </div>
+  <div class="prog-track"><div class="prog-fill" id="prog-fill" style="width:0%"></div></div>
+  <!-- 連続正解バーとスタンプ -->
+  <div class="streak-area">
+    <div class="streak-row">
+      <div class="streak-label">れんぞく：</div>
+      <div class="streak-dots" id="streak-dots"></div>
+    </div>
+    <div class="stamps-panel">
+      <div class="stamps-panel-label">🏅<br>スタンプ</div>
+      <div class="stamps-list" id="streak-stamps"></div>
+    </div>
+  </div>
+  <div class="q-card">
+    <div class="q-read" id="q-read"></div>
+    <div class="q-mean" id="q-mean"></div>
+  </div>
+  <div class="main-area">
+    <div class="draw-wrap">
+      <canvas id="cv-draw" width="260" height="260"></canvas>
+      <canvas id="cv-grid" width="260" height="260"></canvas>
+    </div>
+    <div class="hint-panel">
+      <div class="hint-panel-ttl">✏️ ヒント</div>
+      <div class="hint-svg-box">
+        <svg id="hint-svg" viewBox="0 0 109 109" xmlns="http://www.w3.org/2000/svg"></svg>
+        <div class="hint-loading" id="hint-loading">よみこみ中...</div>
+      </div>
+      <div class="stroke-info" id="stroke-info"></div>
+      <div class="hint-dots" id="hint-dots"></div>
+    </div>
+  </div>
+
+  <!-- 通常ボタン -->
+  <div class="btn-row" id="normal-btns">
+    <button class="btn btn-clear" onclick="clearDraw()">🗑️ けす</button>
+    <button class="btn btn-ok" id="btn-ok" onclick="submitAns()">✅ かいとう！</button>
+    <button class="btn btn-skip" id="btn-skip" onclick="skipQ()">⏭ とばす</button>
+  </div>
+
+  <!-- 自己申告エリア（AI無し時） -->
+  <div class="judge-area" id="judge-area">
+    <div class="judge-label">こたえ</div>
+    <div class="judge-kanji" id="judge-kanji"></div>
+    <div class="judge-label">じぶんのこたえと くらべてみよう！</div>
+    <div class="judge-btns">
+      <button class="jbtn jbtn-ok" onclick="judge(true)">⭕ かけた！</button>
+      <button class="jbtn jbtn-ng" onclick="judge(false)">✖ かけなかった</button>
+    </div>
+  </div>
+</div>
+
+<!-- ===== ALBUM ===== -->
+<div class="screen" id="screen-album">
+  <div class="alb-hdr">
+    <button class="back-btn" onclick="showTop()">← もどる</button>
+    <div class="alb-ttl">🐾 どうぶつアルバム</div>
+    <div class="alb-cnt" id="alb-cnt"></div>
+  </div>
+  <div class="alb-grid" id="alb-grid"></div>
+</div>
+
+<!-- ===== COMPLETE ===== -->
+<div class="screen" id="screen-complete">
+  <div class="comp-ico">🏆</div>
+  <div class="comp-ttl">スタンプ10こ<br>ゲットしたよ！</div>
+  <div class="comp-sc">⭐ <span id="final-score"></span> てん</div>
+  <div id="complete-stamps" style="font-size:28px;text-align:center;line-height:1.8;max-width:320px;"></div>
+  <button class="big-btn btn-pink" style="margin-top:8px" onclick="restartAll()">もういちど！</button>
+  <button class="big-btn btn-yellow" onclick="showAlbum()">🐾 アルバムをみる</button>
+</div>
+
+<!-- ===== RESULT OVERLAY ===== -->
+<div class="overlay" id="overlay">
+  <div class="res-box" id="res-box">
+    <div class="res-ico" id="res-ico"></div>
+    <div class="res-ttl" id="res-ttl"></div>
+    <div class="res-k" id="res-k"></div>
+    <div class="res-stamp" id="res-stamp"></div>
+    <div class="res-stamp-nm" id="res-stamp-nm"></div>
+    <div class="res-pt" id="res-pt"></div>
+    <button class="btn-nxt" onclick="nextQ()">つぎへ →</button>
+  </div>
+</div>
+<div id="confetti"></div>
+
+<script>
+// ========== DATA ==========
+const KANJI_LIST=[
+  {k:'引',r:'ひ（く）',m:'ひっぱる',c:'05f15'},{k:'羽',r:'はね',m:'とりのはね',c:'07fbd'},
+  {k:'雲',r:'くも',m:'そらのくも',c:'096f2'},{k:'園',r:'えん',m:'こうえん',c:'05712'},
+  {k:'遠',r:'とお（い）',m:'はなれている',c:'09060'},{k:'何',r:'なに',m:'なにか',c:'04f55'},
+  {k:'科',r:'か',m:'りかのか',c:'079d1'},{k:'夏',r:'なつ',m:'なつ',c:'0590f'},
+  {k:'家',r:'いえ',m:'うち',c:'05bb6'},{k:'歌',r:'うた',m:'うたう',c:'06b4c'},
+  {k:'画',r:'え・かく',m:'えをかく',c:'0753b'},{k:'回',r:'まわ（る）',m:'まわる',c:'056de'},
+  {k:'会',r:'あ（う）',m:'あう',c:'04f1a'},{k:'海',r:'うみ',m:'うみ',c:'06d77'},
+  {k:'絵',r:'え',m:'えをかく',c:'07d75'},{k:'外',r:'そと',m:'そと',c:'05916'},
+  {k:'角',r:'かど',m:'かどっこ',c:'089d2'},{k:'活',r:'かつ',m:'いきる',c:'06d3b'},
+  {k:'間',r:'あいだ',m:'あいだ',c:'09593'},{k:'丸',r:'まる',m:'まるい',c:'04e38'},
+  {k:'岩',r:'いわ',m:'いわ',c:'05ca9'},{k:'顔',r:'かお',m:'かお',c:'09854'},
+  {k:'帰',r:'かえ（る）',m:'もどる',c:'05e30'},{k:'汽',r:'き',m:'きしゃのき',c:'06c7d'},
+  {k:'記',r:'き',m:'きろく',c:'08a18'},{k:'弓',r:'ゆみ',m:'ゆみ',c:'05f13'},
+  {k:'牛',r:'うし',m:'うし',c:'0725b'},{k:'魚',r:'さかな',m:'さかな',c:'09b5a'},
+  {k:'京',r:'きょう',m:'みやこ',c:'04eac'},{k:'強',r:'つよ（い）',m:'つよい',c:'05f37'},
+  {k:'教',r:'おし（える）',m:'おしえる',c:'06559'},{k:'近',r:'ちか（い）',m:'ちかい',c:'08fd1'},
+  {k:'兄',r:'あに',m:'おにいさん',c:'05144'},{k:'形',r:'かたち',m:'かたち',c:'05f62'},
+  {k:'計',r:'はかる',m:'けいかく',c:'08a08'},{k:'元',r:'もと',m:'もと',c:'05143'},
+  {k:'言',r:'いう',m:'ことば',c:'08a00'},{k:'原',r:'はら',m:'げんいん',c:'0539f'},
+  {k:'戸',r:'と',m:'ドア',c:'06238'},{k:'古',r:'ふる（い）',m:'むかし',c:'053e4'},
+  {k:'午',r:'ご',m:'ひる',c:'05348'},{k:'後',r:'あと',m:'あとで',c:'05f8c'},
+  {k:'語',r:'かたる',m:'ことば',c:'08a9e'},{k:'工',r:'こう',m:'しごと',c:'05de5'},
+  {k:'公',r:'こう',m:'おおやけ',c:'0516c'},{k:'広',r:'ひろ（い）',m:'ひろい',c:'05e83'},
+  {k:'交',r:'まじ（わる）',m:'まじわる',c:'04ea4'},{k:'光',r:'ひか（り）',m:'ひかる',c:'05149'},
+  {k:'考',r:'かんが（える）',m:'かんがえる',c:'08003'},{k:'合',r:'あ（う）',m:'あわせる',c:'05408'},
+  {k:'国',r:'くに',m:'くに',c:'056fd'},{k:'黒',r:'くろ',m:'くろい',c:'09ed2'},
+  {k:'今',r:'いま',m:'いま',c:'04eca'},{k:'才',r:'さい',m:'さいのう',c:'0624d'},
+  {k:'細',r:'こま（かい）',m:'こまかい',c:'07d30'},{k:'作',r:'つく（る）',m:'つくる',c:'04f5c'},
+  {k:'算',r:'さん',m:'けいさん',c:'07b97'},{k:'止',r:'と（まる）',m:'とまる',c:'06b62'},
+  {k:'市',r:'し',m:'まち',c:'05e02'},{k:'矢',r:'や',m:'や',c:'077e2'},
+  {k:'姉',r:'あね',m:'おねえさん',c:'059c9'},{k:'思',r:'おも（う）',m:'かんじる',c:'0601d'},
+  {k:'紙',r:'かみ',m:'かみ',c:'07d19'},{k:'寺',r:'てら',m:'おてら',c:'05bfa'},
+  {k:'自',r:'じ',m:'みずから',c:'081ea'},{k:'時',r:'とき',m:'じかん',c:'06642'},
+  {k:'室',r:'へや',m:'へや',c:'05ba4'},{k:'社',r:'しゃ',m:'かいしゃ',c:'0793e'},
+  {k:'弱',r:'よわ（い）',m:'よわい',c:'05f31'},{k:'首',r:'くび',m:'くび',c:'09996'},
+  {k:'秋',r:'あき',m:'あき',c:'079cb'},{k:'週',r:'しゅう',m:'いっしゅうかん',c:'09031'},
+  {k:'春',r:'はる',m:'はる',c:'06625'},{k:'書',r:'か（く）',m:'かく',c:'066f8'},
+  {k:'少',r:'すく（ない）',m:'すくない',c:'05c11'},{k:'場',r:'ば',m:'ばしょ',c:'05834'},
+  {k:'色',r:'いろ',m:'いろ',c:'08272'},{k:'食',r:'た（べる）',m:'たべる',c:'098df'},
+  {k:'心',r:'こころ',m:'きもち',c:'05fc3'},{k:'新',r:'あたら（しい）',m:'あたらしい',c:'065b0'},
+  {k:'親',r:'おや',m:'おやこ',c:'089aa'},{k:'図',r:'ず',m:'えず',c:'056f3'},
+  {k:'数',r:'かず',m:'かず',c:'06570'},{k:'西',r:'にし',m:'にし',c:'0897f'},
+  {k:'声',r:'こえ',m:'こえ',c:'058f0'},{k:'星',r:'ほし',m:'ほし',c:'0661f'},
+  {k:'晴',r:'は（れ）',m:'はれ',c:'06674'},{k:'切',r:'き（る）',m:'きる',c:'05207'},
+  {k:'雪',r:'ゆき',m:'ゆき',c:'096ea'},{k:'線',r:'せん',m:'せん',c:'07dda'},
+  {k:'船',r:'ふね',m:'ふね',c:'08239'},{k:'前',r:'まえ',m:'まえ',c:'0524d'},
+  {k:'組',r:'くむ',m:'グループ',c:'07d44'},{k:'走',r:'はし（る）',m:'はしる',c:'08d70'},
+  {k:'多',r:'おおい',m:'おおい',c:'0591a'},{k:'太',r:'ふと（い）',m:'ふとい',c:'0592a'},
+  {k:'体',r:'からだ',m:'からだ',c:'04f53'},{k:'台',r:'だい',m:'だいどころ',c:'053f0'},
+  {k:'地',r:'ち',m:'だいち',c:'05730'},{k:'池',r:'いけ',m:'いけ',c:'06c60'},
+  {k:'知',r:'し（る）',m:'しる',c:'077e5'},{k:'茶',r:'ちゃ',m:'おちゃ',c:'08336'},
+  {k:'昼',r:'ひる',m:'ひる',c:'0663c'},{k:'長',r:'なが（い）',m:'ながい',c:'09577'},
+  {k:'鳥',r:'とり',m:'とり',c:'09ce5'},{k:'朝',r:'あさ',m:'あさ',c:'0671d'},
+  {k:'直',r:'なお（す）',m:'なおる',c:'076f4'},{k:'通',r:'とお（る）',m:'とおる',c:'0901a'},
+  {k:'弟',r:'おとうと',m:'おとうと',c:'05f1f'},{k:'店',r:'みせ',m:'みせ',c:'05e97'},
+  {k:'点',r:'てん',m:'てん',c:'070b9'},{k:'電',r:'でん',m:'でんき',c:'096fb'},
+  {k:'刀',r:'かたな',m:'かたな',c:'05200'},{k:'冬',r:'ふゆ',m:'ふゆ',c:'051ac'},
+  {k:'当',r:'あたる',m:'あたる',c:'05f53'},{k:'東',r:'ひがし',m:'ひがし',c:'06771'},
+  {k:'答',r:'こた（え）',m:'こたえる',c:'07b54'},{k:'頭',r:'あたま',m:'あたま',c:'0982d'},
+  {k:'同',r:'おなじ',m:'おなじ',c:'0540c'},{k:'道',r:'みち',m:'みち',c:'09053'},
+  {k:'読',r:'よ（む）',m:'よむ',c:'08aad'},{k:'内',r:'うち',m:'うちがわ',c:'05185'},
+  {k:'南',r:'みなみ',m:'みなみ',c:'05357'},{k:'肉',r:'にく',m:'にく',c:'08089'},
+  {k:'馬',r:'うま',m:'うま',c:'099ac'},{k:'売',r:'う（る）',m:'うる',c:'058f2'},
+  {k:'買',r:'か（う）',m:'かう',c:'08cb7'},{k:'麦',r:'むぎ',m:'むぎ',c:'09ea6'},
+  {k:'半',r:'はん',m:'なかば',c:'0534a'},{k:'番',r:'ばん',m:'じゅんばん',c:'0756a'},
+  {k:'父',r:'ちち',m:'おとうさん',c:'07236'},{k:'風',r:'かぜ',m:'かぜ',c:'098a8'},
+  {k:'分',r:'わ（ける）',m:'わける',c:'05206'},{k:'聞',r:'き（く）',m:'きく',c:'0805e'},
+  {k:'歩',r:'ある（く）',m:'あるく',c:'06b69'},{k:'母',r:'はは',m:'おかあさん',c:'06bcd'},
+  {k:'方',r:'ほう',m:'ほうほう',c:'065b9'},{k:'北',r:'きた',m:'きた',c:'05317'},
+  {k:'毎',r:'まい',m:'まいにち',c:'06bce'},{k:'妹',r:'いもうと',m:'いもうと',c:'059b9'},
+  {k:'万',r:'まん',m:'まんにん',c:'04e07'},{k:'明',r:'あかるい',m:'あかるい',c:'0660e'},
+  {k:'鳴',r:'な（く）',m:'なく',c:'09cf4'},{k:'毛',r:'け',m:'け',c:'06bdb'},
+  {k:'門',r:'もん',m:'もん',c:'09580'},{k:'夜',r:'よる',m:'よる',c:'0591c'},
+  {k:'野',r:'の',m:'のはら',c:'091ce'},{k:'友',r:'とも',m:'ともだち',c:'053cb'},
+  {k:'用',r:'つか（う）',m:'つかう',c:'07528'},{k:'曜',r:'よう',m:'ようび',c:'066dc'},
+  {k:'来',r:'く（る）',m:'くる',c:'06765'},{k:'里',r:'さと',m:'むらざと',c:'091cc'},
+  {k:'理',r:'り',m:'りゆう',c:'07406'},{k:'話',r:'はな（す）',m:'はなす',c:'08a71'},
+];
+
+const ANIMALS=[
+  {e:'🐶',n:'いぬ'},{e:'🐱',n:'ねこ'},{e:'🐭',n:'ねずみ'},{e:'🐹',n:'ハムスター'},
+  {e:'🐰',n:'うさぎ'},{e:'🦊',n:'きつね'},{e:'🐻',n:'くま'},{e:'🐼',n:'パンダ'},
+  {e:'🐨',n:'コアラ'},{e:'🐯',n:'とら'},{e:'🦁',n:'ライオン'},{e:'🐮',n:'うし'},
+  {e:'🐷',n:'ぶた'},{e:'🐸',n:'かえる'},{e:'🐵',n:'さる'},{e:'🐔',n:'にわとり'},
+  {e:'🐧',n:'ペンギン'},{e:'🐦',n:'ことり'},{e:'🦆',n:'あひる'},{e:'🦅',n:'わし'},
+  {e:'🦉',n:'ふくろう'},{e:'🦇',n:'こうもり'},{e:'🐺',n:'おおかみ'},{e:'🐗',n:'いのしし'},
+  {e:'🐴',n:'うま'},{e:'🦄',n:'ユニコーン'},{e:'🐝',n:'みつばち'},{e:'🐛',n:'いもむし'},
+  {e:'🦋',n:'ちょうちょ'},{e:'🐌',n:'かたつむり'},{e:'🐞',n:'てんとうむし'},{e:'🐜',n:'あり'},
+  {e:'🐢',n:'かめ'},{e:'🐍',n:'へび'},{e:'🦎',n:'とかげ'},{e:'🦖',n:'きょうりゅう'},
+  {e:'🐊',n:'わに'},{e:'🐳',n:'くじら'},{e:'🐬',n:'いるか'},{e:'🐟',n:'さかな'},
+  {e:'🐡',n:'ふぐ'},{e:'🦈',n:'さめ'},{e:'🐙',n:'たこ'},{e:'🦑',n:'いか'},
+  {e:'🦀',n:'かに'},{e:'🦞',n:'えび'},{e:'🐚',n:'かい'},{e:'🐓',n:'おんどり'},
+  {e:'🦃',n:'しちめんちょう'},{e:'🦒',n:'キリン'},{e:'🦘',n:'カンガルー'},{e:'🐘',n:'ぞう'},
+  {e:'🦏',n:'サイ'},{e:'🦛',n:'カバ'},{e:'🐪',n:'ラクダ'},{e:'🦬',n:'バイソン'},
+  {e:'🦙',n:'アルパカ'},{e:'🦣',n:'マンモス'},{e:'🦔',n:'ハリネズミ'},{e:'🐫',n:'フタコブラクダ'},
+];
+
+// ========== STATE ==========
+let ST={score:0,current:0,order:[],hintLevel:0,answered:false,earnedAnimals:[],streak:0};
+let strokePaths=[],svgCache={};
+
+function save(){try{localStorage.setItem('k2f',JSON.stringify({score:ST.score,earnedAnimals:ST.earnedAnimals,streak:ST.streak}));}catch(e){}}
+function load(){try{const s=localStorage.getItem('k2f');if(s){const p=JSON.parse(s);ST.score=p.score||0;ST.earnedAnimals=p.earnedAnimals||[];ST.streak=p.streak||0;}}catch(e){}}
+function confirmReset(){
+  if(!confirm('スコアとどうぶつアルバムをすべてリセットしますか？\nこの操作は元に戻せません。')){return;}
+  ST.score=0;ST.earnedAnimals=[];ST.streak=0;
+  try{localStorage.removeItem('k2f');}catch(e){}
+  updateTopUI();
+}
+// ========== SCREENS ==========
+function showScreen(id){document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));document.getElementById(id).classList.add('active');}
+function showTop(){
+  updateTopUI();
+  showScreen('screen-top');
+}
+function showAlbum(){renderAlbum();showScreen('screen-album');}
+function updateTopUI(){
+  document.getElementById('top-score').textContent=ST.score;
+  document.getElementById('top-prog-txt').textContent=`どうぶつ ${ST.earnedAnimals.length} / 10 こ`;
+}
+
+// ========== STREAK ==========
+function updateStreakBar(){
+  // ドット（5個）
+  const dots=document.getElementById('streak-dots');
+  if(!dots)return;
+  dots.innerHTML='';
+  for(let i=0;i<5;i++){
+    const d=document.createElement('div');
+    d.className='sdot'+(i<ST.streak?' active':'');
+    dots.appendChild(d);
+  }
+  // 獲得済みスタンプ（chip + 空枠）
+  const ss=document.getElementById('streak-stamps');
+  if(!ss)return;
+  ss.innerHTML='';
+  for(let i=0;i<10;i++){
+    const el=document.createElement('div');
+    if(i<ST.earnedAnimals.length){
+      el.className='stamp-chip';
+      el.textContent=ANIMALS[ST.earnedAnimals[i]].e;
+    }else{
+      el.className='stamp-empty';
+    }
+    ss.appendChild(el);
+  }
+}
+
+// ========== QUIZ ==========
+function startQuiz(){
+  ST.order=Array.from({length:KANJI_LIST.length},(_,i)=>i);
+  for(let i=ST.order.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[ST.order[i],ST.order[j]]=[ST.order[j],ST.order[i]];}
+  ST.current=0;ST.answered=false;ST.hintLevel=0;
+  showScreen('screen-quiz');loadQ();
+}
+function loadQ(){
+  if(ST.current>=ST.order.length){showComplete();return;}
+  const q=KANJI_LIST[ST.order[ST.current]];
+  ST.hintLevel=0;ST.answered=false;
+  document.getElementById('q-read').textContent=q.r;
+  document.getElementById('q-mean').textContent=q.m;
+  document.getElementById('q-cnt').textContent=`${ST.current+1} / ${KANJI_LIST.length}`;
+  document.getElementById('q-score').textContent=ST.score;
+  document.getElementById('prog-fill').style.width=((ST.current/KANJI_LIST.length)*100)+'%';
+  const ob=document.getElementById('btn-ok');ob.textContent='✅ かいとう！';ob.disabled=false;
+  document.getElementById('btn-skip').disabled=false;
+  document.getElementById('normal-btns').style.display='flex';
+  document.getElementById('judge-area').classList.remove('show');
+  updateStreakBar();
+  clearDraw();resetHintPanel();fetchKVG(q.c);
+}
+
+// ========== ANSWER ==========
+function submitAns(){
+  if(ST.answered)return;
+  const imgData=ctx.getImageData(0,0,cvDraw.width,cvDraw.height);
+  if(!imgData.data.some((v,i)=>i%4===3&&v>10)){shake();return;}
+  ST.answered=true;
+  const q=KANJI_LIST[ST.order[ST.current]];
+  document.getElementById('judge-kanji').textContent=q.k;
+  document.getElementById('normal-btns').style.display='none';
+  document.getElementById('judge-area').classList.add('show');
+}
+
+// 自己申告ボタン
+function judge(ok){finalize(ok);}
+
+function finalize(ok){
+  document.getElementById('judge-area').classList.remove('show');
+  document.getElementById('normal-btns').style.display='flex';
+  if(ok){
+    ST.score+=10;
+    ST.streak++;
+    let newAnimal=null;
+    if(ST.streak>=5){
+      ST.streak=0;
+      const idx=ST.earnedAnimals.length;
+      if(idx<ANIMALS.length) ST.earnedAnimals.push(idx);
+      newAnimal=ANIMALS[idx];
+    }
+    updateStreakBar();
+    if(newAnimal){
+      showResult(true,newAnimal);doConfetti(true);
+      if(ST.earnedAnimals.length>=10) setTimeout(()=>showComplete(),1800);
+    }else{
+      showResult(true,null);
+    }
+  }else{
+    ST.streak=0;
+    updateStreakBar();
+    showResult(false,null);
+  }
+  save();
+}
+
+function skipQ(){
+  if(ST.answered)return;
+  ST.answered=true;
+  ST.streak=0;
+  updateStreakBar();
+  document.getElementById('normal-btns').style.display='flex';
+  document.getElementById('judge-area').classList.remove('show');
+  showResult(false,null,true);
+  save();
+}
+
+function shake(){
+  const w=document.querySelector('.draw-wrap');
+  w.style.transition='transform .1s';w.style.transform='translateX(-8px)';
+  setTimeout(()=>w.style.transform='translateX(8px)',100);setTimeout(()=>w.style.transform='',200);
+}
+
+function showResult(ok,animal,skip=false){
+  const q=KANJI_LIST[ST.order[ST.current]];
+  const box=document.getElementById('res-box');
+  const stampGot=ok&&animal;
+  box.className='res-box '+(ok?'res-correct':'res-wrong')+(stampGot?' stamp-got':'');
+  document.getElementById('res-ico').textContent=ok?'🎉':(skip?'📖':'😢');
+  document.getElementById('res-ttl').textContent=ok?'すごい！':(skip?'こたえ':'ざんねん…');
+  document.getElementById('res-k').textContent=q.k;
+  // スタンプ要素を作り直してアニメーションをリセット
+  const oldStamp=document.getElementById('res-stamp');
+  const newStamp=oldStamp.cloneNode(false);
+  oldStamp.parentNode.replaceChild(newStamp,oldStamp);
+  newStamp.id='res-stamp';
+  if(ok&&animal){
+    newStamp.textContent=animal.e;
+    newStamp.style.animation='stampBounce .7s cubic-bezier(.17,.67,.36,1.5) forwards';
+    document.getElementById('res-stamp-nm').textContent=`「${animal.n}」をゲット！`;
+    document.getElementById('res-pt').textContent='+10てん！';
+  }else if(ok){
+    newStamp.textContent='';
+    document.getElementById('res-stamp-nm').textContent=`あと ${5-ST.streak} もんで スタンプゲット！`;
+    document.getElementById('res-pt').textContent='+10てん！';
+  }else{
+    newStamp.textContent='';
+    document.getElementById('res-stamp-nm').textContent='';
+    document.getElementById('res-pt').textContent=skip?`よみかた：${q.r}`:'れんぞくがとぎれた…もう一度！';
+  }
+  document.getElementById('overlay').classList.add('show');
+}
+
+function nextQ(){document.getElementById('overlay').classList.remove('show');ST.current++;loadQ();}
+function showComplete(){
+  document.getElementById('final-score').textContent=ST.score;
+  document.getElementById('complete-stamps').textContent=ST.earnedAnimals.map(i=>ANIMALS[i].e).join(' ');
+  showScreen('screen-complete');
+}
+function restartAll(){ST.current=0;ST.answered=false;ST.hintLevel=0;startQuiz();}
+
+// ========== KanjiVG ==========
+const CDN='https://cdn.jsdelivr.net/gh/KanjiVG/kanjivg@master/kanji/';
+async function fetchKVG(code){
+  document.getElementById('hint-loading').style.display='flex';
+  strokePaths=[];
+  try{
+    let text=svgCache[code];
+    if(!text){const r=await fetch(CDN+code+'.svg');if(!r.ok)throw 0;text=await r.text();svgCache[code]=text;}
+    parseKVG(text);
+  }catch(e){document.getElementById('hint-loading').textContent='よみこめませんでした';}
+}
+function parseKVG(svgText){
+  const doc=new DOMParser().parseFromString(svgText,'image/svg+xml');
+  let spg=null;
+  doc.querySelectorAll('g').forEach(g=>{if((g.getAttribute('id')||'').includes('StrokePaths'))spg=g;});
+  let paths=[];
+  if(spg){spg.querySelectorAll('path').forEach(p=>{if(/-s\d+$/.test(p.getAttribute('id')||''))paths.push(p.getAttribute('d'));});}
+  if(!paths.length){doc.querySelectorAll('path').forEach(p=>{const d=p.getAttribute('d');if(d)paths.push(d);});}
+  strokePaths=paths;
+  document.getElementById('hint-loading').style.display='none';
+  document.getElementById('stroke-info').textContent=`${paths.length} かく`;
+  buildDots(paths.length);
+}
+const COLORS=['#e06a9a','#f5a623','#3aabf5','#55cc66','#aa66ee','#f5726a','#e8aa00','#22bbb0','#ff88bb','#66aaff','#ffaa44','#88cc44'];
+function renderHintUpTo(level){
+  const svg=document.getElementById('hint-svg');svg.innerHTML='';
+  for(let i=0;i<level&&i<strokePaths.length;i++){
+    const col=COLORS[i%COLORS.length];
+    const p=document.createElementNS('http://www.w3.org/2000/svg','path');
+    p.setAttribute('d',strokePaths[i]);p.setAttribute('stroke',col);
+    p.setAttribute('stroke-width','4.5');p.setAttribute('fill','none');
+    p.setAttribute('stroke-linecap','round');p.setAttribute('stroke-linejoin','round');
+    svg.appendChild(p);
+    const s=pathStart(strokePaths[i]);
+    if(s){
+      const c=document.createElementNS('http://www.w3.org/2000/svg','circle');
+      c.setAttribute('cx',s[0]);c.setAttribute('cy',s[1]);c.setAttribute('r','4.5');c.setAttribute('fill',col);svg.appendChild(c);
+      const t=document.createElementNS('http://www.w3.org/2000/svg','text');
+      t.setAttribute('x',s[0]);t.setAttribute('y',s[1]+3.5);t.setAttribute('font-size','5.5');
+      t.setAttribute('font-weight','bold');t.setAttribute('fill','#fff');t.setAttribute('text-anchor','middle');
+      t.textContent=i+1;svg.appendChild(t);
+    }
+  }
+  document.querySelectorAll('.hdot').forEach((d,i)=>d.classList.toggle('done',i<level));
+}
+function buildDots(n){
+  const cont=document.getElementById('hint-dots');cont.innerHTML='';
+  for(let i=0;i<Math.min(n,12);i++){
+    const b=document.createElement('button');b.className='hdot';b.textContent=i+1;
+    const lv=i+1;b.onclick=()=>{ST.hintLevel=lv;renderHintUpTo(lv);};
+    cont.appendChild(b);
+  }
+}
+function resetHintPanel(){
+  strokePaths=[];
+  document.getElementById('hint-svg').innerHTML='';
+  document.getElementById('hint-loading').textContent='よみこみ中...';
+  document.getElementById('hint-loading').style.display='flex';
+  document.getElementById('stroke-info').textContent='';
+  document.getElementById('hint-dots').innerHTML='';
+}
+function pathStart(d){const m=d.match(/^[Mm]\s*([-\d.]+)[,\s]+([-\d.]+)/);return m?[parseFloat(m[1]),parseFloat(m[2])]:null;}
+
+// ========== CANVAS ==========
+const cvDraw=document.getElementById('cv-draw');
+const ctx=cvDraw.getContext('2d');
+const cvGrid=document.getElementById('cv-grid');
+const gctx=cvGrid.getContext('2d');
+
+// 画面サイズに応じてcanvasサイズを動的に決定
+drawGrid();
+function clearDraw(){ctx.clearRect(0,0,cvDraw.width,cvDraw.height);}
+let drawing=false,lx=0,ly=0;
+function pos(e,c){const r=c.getBoundingClientRect(),sx=cvDraw.width/r.width,sy=cvDraw.height/r.height;return e.touches?[(e.touches[0].clientX-r.left)*sx,(e.touches[0].clientY-r.top)*sy]:[(e.clientX-r.left)*sx,(e.clientY-r.top)*sy];}
+function startDraw(e){drawing=true;[lx,ly]=pos(e,cvDraw);}
+function moveDraw(e){
+  if(!drawing)return;const[x,y]=pos(e,cvDraw);
+  ctx.beginPath();ctx.moveTo(lx,ly);ctx.lineTo(x,y);
+  ctx.strokeStyle='#222';ctx.lineWidth=9;ctx.lineCap='round';ctx.lineJoin='round';ctx.stroke();
+  [lx,ly]=[x,y];
+}
+cvDraw.addEventListener('mousedown',startDraw);
+cvDraw.addEventListener('mousemove',moveDraw);
+cvDraw.addEventListener('mouseup',()=>drawing=false);
+cvDraw.addEventListener('mouseleave',()=>drawing=false);
+cvDraw.addEventListener('touchstart',e=>{e.preventDefault();startDraw(e);},{passive:false});
+cvDraw.addEventListener('touchmove',e=>{e.preventDefault();moveDraw(e);},{passive:false});
+cvDraw.addEventListener('touchend',()=>drawing=false);
+
+// ========== ALBUM ==========
+function renderAlbum(){
+  const grid=document.getElementById('alb-grid');grid.innerHTML='';
+  const earned=new Set(ST.earnedAnimals);
+  document.getElementById('alb-cnt').textContent=`${earned.size} / ${ANIMALS.length}`;
+  ANIMALS.forEach((a,i)=>{
+    const cell=document.createElement('div');const got=earned.has(i);
+    cell.className='alb-cell'+(got?' got':'');
+    cell.innerHTML=`<div class="stamp">${a.e}</div><div class="snm">${got?a.n:'？？'}</div>`;
+    grid.appendChild(cell);
+  });
+}
+
+// ========== CONFETTI ==========
+function doConfetti(big=false){
+  const colors=['#e06a9a','#ffe066','#66d974','#60c8ff','#ff9966','#c96ffc','#ff88cc','#ffcc44'];
+  const wrap=document.getElementById('confetti');
+  const count = big ? 150 : 60;
+  for(let i=0;i<count;i++){
+    const el=document.createElement('div');el.className='cp';
+    const size=big?(10+Math.random()*16):(8+Math.random()*10);
+    const shape=Math.random()>.5?'50%':'2px';
+    el.style.cssText=`left:${Math.random()*100}vw;top:${big?Math.random()*30:0}vh;background:${colors[Math.floor(Math.random()*colors.length)]};width:${size}px;height:${size}px;border-radius:${shape};animation-duration:${(big?2:1.5)+Math.random()*2}s;animation-delay:${Math.random()*(big?1.2:.8)}s`;
+    wrap.appendChild(el);setTimeout(()=>el.remove(),5000);
+  }
+}
+
+// ========== INIT ==========
+load();
+updateTopUI();
+// streakBarはquiz画面でのみ呼ぶのでここでは不要
+
+</script>
+</body>
+</html>
